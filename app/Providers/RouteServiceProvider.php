@@ -6,7 +6,6 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Facades\Route;
 
 class RouteServiceProvider extends ServiceProvider
 {
@@ -33,16 +32,8 @@ class RouteServiceProvider extends ServiceProvider
      */
     public function boot()
     {
+        // Les routes web/manager/api sont enregistrées dans bootstrap/app.php.
         $this->configureRateLimiting();
-
-        $this->routes(function () {
-            Route::middleware('web')
-                ->domain(adminUrl())
-                ->group(base_path('routes/manager.php'));
-
-            Route::middleware('web')
-                ->group(base_path('routes/web.php'));
-        });
     }
 
     /**
