@@ -1,9 +1,25 @@
 <?php
 namespace App\Filament\Resources;
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Textarea;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TrashedFilter;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\ForceDeleteBulkAction;
+use Filament\Actions\RestoreBulkAction;
+use App\Filament\Resources\ContactContactResource\Pages\ListContactContacts;
+use App\Filament\Resources\ContactContactResource\Pages\CreateContactContact;
+use App\Filament\Resources\ContactContactResource\Pages\EditContactContact;
 use App\Filament\Resources\ContactContactResource\Pages;
 use App\Models\ContactContact;
 use Filament\Forms;
-use Filament\Forms\Form;
 use App\Filament\Concerns\HasExportAction;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -16,23 +32,23 @@ class ContactContactResource extends Resource
     use HasExportAction;
 
     protected static ?string $model            = ContactContact::class;
-    protected static ?string $navigationIcon   = 'heroicon-o-user';
-    protected static ?string $navigationGroup  = 'Contacts';
+    protected static string | \BackedEnum | null $navigationIcon   = 'heroicon-o-user';
+    protected static string | \UnitEnum | null $navigationGroup  = 'Contacts';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\Section::make()->schema([
-                Forms\Components\Select::make('company_id')->label('Entreprise')->relationship('company','company_name')->searchable()->preload(),
-                Forms\Components\TextInput::make('contact_first_name')->label('Prénom')->required(),
-                Forms\Components\TextInput::make('contact_last_name')->label('Nom')->required(),
+        return $schema->components([
+            Section::make()->schema([
+                Select::make('company_id')->label('Entreprise')->relationship('company','company_name')->searchable()->preload(),
+                TextInput::make('contact_first_name')->label('Prénom')->required(),
+                TextInput::make('contact_last_name')->label('Nom')->required(),
             ])->columns(3),
-            Forms\Components\Section::make('Coordonnées')->schema([
-                Forms\Components\TextInput::make('contact_email')->label('Email')->email(),
-                Forms\Components\TextInput::make('contact_phone_1')->label('Téléphone 1'),
-                Forms\Components\TextInput::make('contact_phone_2')->label('Téléphone 2'),
-                Forms\Components\TextInput::make('contact_skype')->label('Skype'),
-                Forms\Components\Textarea::make('contact_address')->label('Adresse')->rows(2)->columnSpan(2),
+            Section::make('Coordonnées')->schema([
+                TextInput::make('contact_email')->label('Email')->email(),
+                TextInput::make('contact_phone_1')->label('Téléphone 1'),
+                TextInput::make('contact_phone_2')->label('Téléphone 2'),
+                TextInput::make('contact_skype')->label('Skype'),
+                Textarea::make('contact_address')->label('Adresse')->rows(2)->columnSpan(2),
             ])->columns(2),
         ]);
     }
@@ -41,22 +57,22 @@ class ContactContactResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('contact_first_name')->label('Prénom')->searchable()->sortable(),
-                Tables\Columns\TextColumn::make('contact_last_name')->label('Nom')->searchable()->sortable(),
-                Tables\Columns\TextColumn::make('company.company_name')->label('Entreprise')->badge(),
-                Tables\Columns\TextColumn::make('contact_email')->label('Email')->searchable()->toggleable(isToggledHiddenByDefault:true),
-                Tables\Columns\TextColumn::make('created_at')->label('Créé')->dateTime('d/m/Y')->sortable()->toggleable(isToggledHiddenByDefault:true),
+                TextColumn::make('contact_first_name')->label('Prénom')->searchable()->sortable(),
+                TextColumn::make('contact_last_name')->label('Nom')->searchable()->sortable(),
+                TextColumn::make('company.company_name')->label('Entreprise')->badge(),
+                TextColumn::make('contact_email')->label('Email')->searchable()->toggleable(isToggledHiddenByDefault:true),
+                TextColumn::make('created_at')->label('Créé')->dateTime('d/m/Y')->sortable()->toggleable(isToggledHiddenByDefault:true),
             ])
             ->filters([
-                Tables\Filters\TrashedFilter::make(),
-                Tables\Filters\SelectFilter::make('company')->label('Entreprise')->relationship('company','company_name'),
+                TrashedFilter::make(),
+                SelectFilter::make('company')->label('Entreprise')->relationship('company','company_name'),
             ])
             ->headerActions([static::getExportAction()])
-            ->actions([Tables\Actions\EditAction::make(), Tables\Actions\DeleteAction::make()])
-            ->bulkActions([Tables\Actions\BulkActionGroup::make([
-                Tables\Actions\DeleteBulkAction::make(),
-                Tables\Actions\ForceDeleteBulkAction::make(),
-                Tables\Actions\RestoreBulkAction::make(),
+            ->recordActions([EditAction::make(), DeleteAction::make()])
+            ->toolbarActions([BulkActionGroup::make([
+                DeleteBulkAction::make(),
+                ForceDeleteBulkAction::make(),
+                RestoreBulkAction::make(),
             ])])
             ->defaultSort('id', 'desc');
     }
@@ -80,9 +96,9 @@ class ContactContactResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListContactContacts::route('/'),
-            'create' => Pages\CreateContactContact::route('/create'),
-            'edit'   => Pages\EditContactContact::route('/{record}/edit'),
+            'index'  => ListContactContacts::route('/'),
+            'create' => CreateContactContact::route('/create'),
+            'edit'   => EditContactContact::route('/{record}/edit'),
         ];
     }
 }

@@ -1,9 +1,22 @@
 <?php
 namespace App\Filament\Resources;
+use Filament\Schemas\Schema;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TrashedFilter;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\ForceDeleteBulkAction;
+use Filament\Actions\RestoreBulkAction;
+use App\Filament\Resources\UserAlertResource\Pages\ListUserAlerts;
+use App\Filament\Resources\UserAlertResource\Pages\CreateUserAlert;
+use App\Filament\Resources\UserAlertResource\Pages\EditUserAlert;
 use App\Filament\Resources\UserAlertResource\Pages;
 use App\Models\UserAlert;
 use Filament\Forms;
-use Filament\Forms\Form;
 use App\Filament\Concerns\HasExportAction;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -16,14 +29,14 @@ class UserAlertResource extends Resource
     use HasExportAction;
 
     protected static ?string $model            = UserAlert::class;
-    protected static ?string $navigationIcon   = 'heroicon-o-bell';
-    protected static ?string $navigationGroup  = 'Utilisateurs';
+    protected static string | \BackedEnum | null $navigationIcon   = 'heroicon-o-bell';
+    protected static string | \UnitEnum | null $navigationGroup  = 'Utilisateurs';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\Textarea::make('message')->label('Message')->required()->rows(3)->columnSpanFull(),
-            Forms\Components\TextInput::make('link')->label('Lien')->url()->maxLength(255),
+        return $schema->components([
+            Textarea::make('message')->label('Message')->required()->rows(3)->columnSpanFull(),
+            TextInput::make('link')->label('Lien')->url()->maxLength(255),
         ]);
     }
 
@@ -31,20 +44,20 @@ class UserAlertResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('message')->label('Message')->limit(60)->searchable(),
-                Tables\Columns\TextColumn::make('link')->label('Lien')->url(fn (UserAlert $record): ?string => $record->link, shouldOpenInNewTab: true)->toggleable(isToggledHiddenByDefault:true),
-                Tables\Columns\TextColumn::make('created_at')->label('Créé')->dateTime('d/m/Y')->sortable(),
+                TextColumn::make('message')->label('Message')->limit(60)->searchable(),
+                TextColumn::make('link')->label('Lien')->url(fn (UserAlert $record): ?string => $record->link, shouldOpenInNewTab: true)->toggleable(isToggledHiddenByDefault:true),
+                TextColumn::make('created_at')->label('Créé')->dateTime('d/m/Y')->sortable(),
             ])
             ->filters([
-                Tables\Filters\TrashedFilter::make(),
+                TrashedFilter::make(),
 
             ])
             ->headerActions([static::getExportAction()])
-            ->actions([Tables\Actions\EditAction::make(), Tables\Actions\DeleteAction::make()])
-            ->bulkActions([Tables\Actions\BulkActionGroup::make([
-                Tables\Actions\DeleteBulkAction::make(),
-                Tables\Actions\ForceDeleteBulkAction::make(),
-                Tables\Actions\RestoreBulkAction::make(),
+            ->recordActions([EditAction::make(), DeleteAction::make()])
+            ->toolbarActions([BulkActionGroup::make([
+                DeleteBulkAction::make(),
+                ForceDeleteBulkAction::make(),
+                RestoreBulkAction::make(),
             ])])
             ->defaultSort('created_at', 'desc');
     }
@@ -68,9 +81,9 @@ class UserAlertResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListUserAlerts::route('/'),
-            'create' => Pages\CreateUserAlert::route('/create'),
-            'edit'   => Pages\EditUserAlert::route('/{record}/edit'),
+            'index'  => ListUserAlerts::route('/'),
+            'create' => CreateUserAlert::route('/create'),
+            'edit'   => EditUserAlert::route('/{record}/edit'),
         ];
     }
 }

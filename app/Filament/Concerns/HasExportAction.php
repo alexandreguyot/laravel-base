@@ -2,8 +2,8 @@
 
 namespace App\Filament\Concerns;
 
+use Filament\Actions\Action;
 use App\Exports\GenericExport;
-use Filament\Tables\Actions\Action;
 use Maatwebsite\Excel\Facades\Excel;
 
 trait HasExportAction

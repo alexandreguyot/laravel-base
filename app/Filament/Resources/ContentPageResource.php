@@ -1,9 +1,27 @@
 <?php
 namespace App\Filament\Resources;
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\Select;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Filters\TrashedFilter;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\ForceDeleteBulkAction;
+use Filament\Actions\RestoreBulkAction;
+use App\Filament\Resources\ContentPageResource\Pages\ListContentPages;
+use App\Filament\Resources\ContentPageResource\Pages\CreateContentPage;
+use App\Filament\Resources\ContentPageResource\Pages\EditContentPage;
 use App\Filament\Resources\ContentPageResource\Pages;
 use App\Models\ContentPage;
 use Filament\Forms;
-use Filament\Forms\Form;
 use App\Filament\Concerns\HasExportAction;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -16,21 +34,21 @@ class ContentPageResource extends Resource
     use HasExportAction;
 
     protected static ?string $model            = ContentPage::class;
-    protected static ?string $navigationIcon   = 'heroicon-o-document-text';
-    protected static ?string $navigationGroup  = 'Contenu';
+    protected static string | \BackedEnum | null $navigationIcon   = 'heroicon-o-document-text';
+    protected static string | \UnitEnum | null $navigationGroup  = 'Contenu';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\Section::make()->schema([
-                Forms\Components\TextInput::make('title')->label('Titre')->required()->maxLength(255),
-                Forms\Components\TextInput::make('slug')->label('Slug')->maxLength(255),
-                Forms\Components\Toggle::make('use_builder')->label('Page Builder actif')->inline(false),
+        return $schema->components([
+            Section::make()->schema([
+                TextInput::make('title')->label('Titre')->required()->maxLength(255),
+                TextInput::make('slug')->label('Slug')->maxLength(255),
+                Toggle::make('use_builder')->label('Page Builder actif')->inline(false),
             ])->columns(3),
-            Forms\Components\Textarea::make('excerpt')->label('Extrait')->rows(2)->columnSpanFull(),
-            Forms\Components\RichEditor::make('page_text')->label('Contenu')->columnSpanFull(),
-            Forms\Components\Select::make('category')->label('Catégories')->relationship('category','name')->multiple()->preload(),
-            Forms\Components\Select::make('tag')->label('Tags')->relationship('tag','name')->multiple()->preload(),
+            Textarea::make('excerpt')->label('Extrait')->rows(2)->columnSpanFull(),
+            RichEditor::make('page_text')->label('Contenu')->columnSpanFull(),
+            Select::make('category')->label('Catégories')->relationship('category','name')->multiple()->preload(),
+            Select::make('tag')->label('Tags')->relationship('tag','name')->multiple()->preload(),
         ]);
     }
 
@@ -38,21 +56,21 @@ class ContentPageResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('title')->label('Titre')->searchable()->sortable(),
-                Tables\Columns\TextColumn::make('slug')->label('Slug')->toggleable(isToggledHiddenByDefault:true),
-                Tables\Columns\IconColumn::make('use_builder')->label('Builder')->boolean(),
-                Tables\Columns\TextColumn::make('created_at')->label('Créé')->dateTime('d/m/Y')->sortable(),
+                TextColumn::make('title')->label('Titre')->searchable()->sortable(),
+                TextColumn::make('slug')->label('Slug')->toggleable(isToggledHiddenByDefault:true),
+                IconColumn::make('use_builder')->label('Builder')->boolean(),
+                TextColumn::make('created_at')->label('Créé')->dateTime('d/m/Y')->sortable(),
             ])
             ->filters([
-                Tables\Filters\TrashedFilter::make(),
+                TrashedFilter::make(),
 
             ])
             ->headerActions([static::getExportAction()])
-            ->actions([Tables\Actions\EditAction::make(), Tables\Actions\DeleteAction::make()])
-            ->bulkActions([Tables\Actions\BulkActionGroup::make([
-                Tables\Actions\DeleteBulkAction::make(),
-                Tables\Actions\ForceDeleteBulkAction::make(),
-                Tables\Actions\RestoreBulkAction::make(),
+            ->recordActions([EditAction::make(), DeleteAction::make()])
+            ->toolbarActions([BulkActionGroup::make([
+                DeleteBulkAction::make(),
+                ForceDeleteBulkAction::make(),
+                RestoreBulkAction::make(),
             ])])
             ->defaultSort('created_at', 'desc');
     }
@@ -76,9 +94,9 @@ class ContentPageResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListContentPages::route('/'),
-            'create' => Pages\CreateContentPage::route('/create'),
-            'edit'   => Pages\EditContentPage::route('/{record}/edit'),
+            'index'  => ListContentPages::route('/'),
+            'create' => CreateContentPage::route('/create'),
+            'edit'   => EditContentPage::route('/{record}/edit'),
         ];
     }
 }

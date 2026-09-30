@@ -2,6 +2,12 @@
 
 namespace App\Providers\Filament;
 
+use Filament\Pages\Dashboard;
+use Filament\Widgets\AccountWidget;
+use App\Filament\Widgets\StatsOverview;
+use App\Filament\Widgets\UsersChart;
+use App\Filament\Widgets\TasksByStatusChart;
+use App\Filament\Widgets\CrmChart;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -42,15 +48,15 @@ class AdminPanelProvider extends PanelProvider
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
             ->pages([
-                Pages\Dashboard::class,
+                Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->widgets([
-                Widgets\AccountWidget::class,
-                \App\Filament\Widgets\StatsOverview::class,
-                \App\Filament\Widgets\UsersChart::class,
-                \App\Filament\Widgets\TasksByStatusChart::class,
-                \App\Filament\Widgets\CrmChart::class,
+                AccountWidget::class,
+                StatsOverview::class,
+                UsersChart::class,
+                TasksByStatusChart::class,
+                CrmChart::class,
             ])
             ->navigationGroups([
                 NavigationGroup::make('Utilisateurs'),

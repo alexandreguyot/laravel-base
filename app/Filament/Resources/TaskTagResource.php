@@ -1,9 +1,21 @@
 <?php
 namespace App\Filament\Resources;
+use Filament\Schemas\Schema;
+use Filament\Forms\Components\TextInput;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TrashedFilter;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\ForceDeleteBulkAction;
+use Filament\Actions\RestoreBulkAction;
+use App\Filament\Resources\TaskTagResource\Pages\ListTaskTags;
+use App\Filament\Resources\TaskTagResource\Pages\CreateTaskTag;
+use App\Filament\Resources\TaskTagResource\Pages\EditTaskTag;
 use App\Filament\Resources\TaskTagResource\Pages;
 use App\Models\TaskTag;
 use Filament\Forms;
-use Filament\Forms\Form;
 use App\Filament\Concerns\HasExportAction;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -16,13 +28,13 @@ class TaskTagResource extends Resource
     use HasExportAction;
 
     protected static ?string $model            = TaskTag::class;
-    protected static ?string $navigationIcon   = 'heroicon-o-hashtag';
-    protected static ?string $navigationGroup  = 'Tâches';
+    protected static string | \BackedEnum | null $navigationIcon   = 'heroicon-o-hashtag';
+    protected static string | \UnitEnum | null $navigationGroup  = 'Tâches';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\TextInput::make('name')->label('Nom')->required()->maxLength(255),
+        return $schema->components([
+            TextInput::make('name')->label('Nom')->required()->maxLength(255),
         ]);
     }
 
@@ -30,18 +42,18 @@ class TaskTagResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('name')->label('Nom')->searchable()->sortable(),
+                TextColumn::make('name')->label('Nom')->searchable()->sortable(),
             ])
             ->filters([
-                Tables\Filters\TrashedFilter::make(),
+                TrashedFilter::make(),
 
             ])
             ->headerActions([static::getExportAction()])
-            ->actions([Tables\Actions\EditAction::make(), Tables\Actions\DeleteAction::make()])
-            ->bulkActions([Tables\Actions\BulkActionGroup::make([
-                Tables\Actions\DeleteBulkAction::make(),
-                Tables\Actions\ForceDeleteBulkAction::make(),
-                Tables\Actions\RestoreBulkAction::make(),
+            ->recordActions([EditAction::make(), DeleteAction::make()])
+            ->toolbarActions([BulkActionGroup::make([
+                DeleteBulkAction::make(),
+                ForceDeleteBulkAction::make(),
+                RestoreBulkAction::make(),
             ])])
             ->defaultSort('id', 'desc');
     }
@@ -65,9 +77,9 @@ class TaskTagResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListTaskTags::route('/'),
-            'create' => Pages\CreateTaskTag::route('/create'),
-            'edit'   => Pages\EditTaskTag::route('/{record}/edit'),
+            'index'  => ListTaskTags::route('/'),
+            'create' => CreateTaskTag::route('/create'),
+            'edit'   => EditTaskTag::route('/{record}/edit'),
         ];
     }
 }

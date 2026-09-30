@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers\Auth;
 
+use BaconQrCode\Renderer\Image\SvgImageBackEnd;
+use BaconQrCode\Renderer\ImageRenderer;
+use BaconQrCode\Renderer\RendererStyle\RendererStyle;
+use BaconQrCode\Writer;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use PragmaRX\Google2FALaravel\Support\Authenticator;
@@ -26,13 +30,13 @@ class TwoFactorController extends Controller
 
         $secret = decrypt($user->two_factor_secret);
         $qrUrl  = $google->getQRCodeUrl(config('app.name'), $user->email, $secret);
-        $qrSvg  = \BaconQrCode\Renderer\Image\SvgImageBackEnd::class;
+        $qrSvg  = SvgImageBackEnd::class;
 
-        $renderer = new \BaconQrCode\Renderer\ImageRenderer(
-            new \BaconQrCode\Renderer\RendererStyle\RendererStyle(200),
-            new \BaconQrCode\Renderer\Image\SvgImageBackEnd()
+        $renderer = new ImageRenderer(
+            new RendererStyle(200),
+            new SvgImageBackEnd()
         );
-        $qrCode = (new \BaconQrCode\Writer($renderer))->writeString($qrUrl);
+        $qrCode = (new Writer($renderer))->writeString($qrUrl);
 
         return view('auth.two-factor.setup', compact('user', 'qrCode', 'secret'));
     }

@@ -112,7 +112,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             return;
         }
 
-        if ($value instanceof \DateTimeInterface) {
+        if ($value instanceof DateTimeInterface) {
             $this->attributes['email_verified_at'] = Carbon::instance($value)->format('Y-m-d H:i:s');
             return;
         }
