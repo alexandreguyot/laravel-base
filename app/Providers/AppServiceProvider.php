@@ -36,12 +36,5 @@ class AppServiceProvider extends ServiceProvider
         Blade::if('feature', function (string $key): bool {
             return app(FeatureService::class)->isEnabled($key);
         });
-
-        // ----------------------------------------------------------------
-        // Directive @disabled('key') — inverse
-        // ----------------------------------------------------------------
-        Blade::if('disabled', function (string $key): bool {
-            return app(FeatureService::class)->isDisabled($key);
-        });
     }
 }

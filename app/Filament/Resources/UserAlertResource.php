@@ -32,7 +32,7 @@ class UserAlertResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('message')->label('Message')->limit(60)->searchable(),
-                Tables\Columns\TextColumn::make('link')->label('Lien')->url()->toggleable(isToggledHiddenByDefault:true),
+                Tables\Columns\TextColumn::make('link')->label('Lien')->url(fn (UserAlert $record): ?string => $record->link, shouldOpenInNewTab: true)->toggleable(isToggledHiddenByDefault:true),
                 Tables\Columns\TextColumn::make('created_at')->label('Créé')->dateTime('d/m/Y')->sortable(),
             ])
             ->filters([

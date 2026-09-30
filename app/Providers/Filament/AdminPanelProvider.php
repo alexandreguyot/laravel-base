@@ -53,15 +53,15 @@ class AdminPanelProvider extends PanelProvider
                 \App\Filament\Widgets\CrmChart::class,
             ])
             ->navigationGroups([
-                NavigationGroup::make('Utilisateurs')->icon('heroicon-o-users'),
-                NavigationGroup::make('Contenu')->icon('heroicon-o-document-text'),
-                NavigationGroup::make('E-commerce')->icon('heroicon-o-shopping-bag'),
-                NavigationGroup::make('CRM')->icon('heroicon-o-briefcase'),
-                NavigationGroup::make('Formation')->icon('heroicon-o-academic-cap'),
-                NavigationGroup::make('Tâches')->icon('heroicon-o-check-circle'),
-                NavigationGroup::make('FAQ')->icon('heroicon-o-question-mark-circle'),
-                NavigationGroup::make('Contacts')->icon('heroicon-o-address-book'),
-                NavigationGroup::make('Paramètres')->icon('heroicon-o-cog'),
+                NavigationGroup::make('Utilisateurs'),
+                NavigationGroup::make('Contenu'),
+                NavigationGroup::make('E-commerce'),
+                NavigationGroup::make('CRM'),
+                NavigationGroup::make('Formation'),
+                NavigationGroup::make('Tâches'),
+                NavigationGroup::make('FAQ'),
+                NavigationGroup::make('Contacts'),
+                NavigationGroup::make('Paramètres'),
             ])
             ->middleware([
                 EncryptCookies::class,
