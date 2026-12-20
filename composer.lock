@@ -8,16 +8,16 @@
     "packages": [
         {
             "name": "alexandreguyot/socle",
-            "version": "v0.3.0",
+            "version": "v0.3.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/alexandreguyot/socle.git",
-                "reference": "177002096b6eba51bdd2a095c824de4bdbf1a0b6"
+                "reference": "1309158709e7600092f840afd119d05db418c585"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/alexandreguyot/socle/zipball/177002096b6eba51bdd2a095c824de4bdbf1a0b6",
-                "reference": "177002096b6eba51bdd2a095c824de4bdbf1a0b6",
+                "url": "https://api.github.com/repos/alexandreguyot/socle/zipball/1309158709e7600092f840afd119d05db418c585",
+                "reference": "1309158709e7600092f840afd119d05db418c585",
                 "shasum": ""
             },
             "require": {
@@ -30,7 +30,11 @@
             },
             "require-dev": {
                 "orchestra/testbench": "^10.0|^11.0",
-                "phpunit/phpunit": "^11.0|^12.0"
+                "phpunit/phpunit": "^11.0|^12.0",
+                "secondnetwork/blade-tabler-icons": "^3.57"
+            },
+            "suggest": {
+                "secondnetwork/blade-tabler-icons": "Les icônes des composants en SVG (socle.ui.icones = tabler, par défaut)"
             },
             "type": "library",
             "extra": {
@@ -68,10 +72,10 @@
             ],
             "description": "Socle commun des projets Laravel d'Alexandre : composants x-ui, droits, réglages, fonctionnalités activables, journal d'audit et installation.",
             "support": {
-                "source": "https://github.com/alexandreguyot/socle/tree/v0.3.0",
+                "source": "https://github.com/alexandreguyot/socle/tree/v0.3.1",
                 "issues": "https://github.com/alexandreguyot/socle/issues"
             },
-            "time": "2026-12-20T15:55:35+00:00"
+            "time": "2026-12-20T16:00:46+00:00"
         },
         {
             "name": "anourvalar/eloquent-serialize",
