@@ -1,9 +1,24 @@
 <?php
 namespace App\Filament\Resources;
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\Select;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TrashedFilter;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\ForceDeleteBulkAction;
+use Filament\Actions\RestoreBulkAction;
+use App\Filament\Resources\ProductResource\Pages\ListProducts;
+use App\Filament\Resources\ProductResource\Pages\CreateProduct;
+use App\Filament\Resources\ProductResource\Pages\EditProduct;
 use App\Filament\Resources\ProductResource\Pages;
 use App\Models\Product;
 use Filament\Forms;
-use Filament\Forms\Form;
 use App\Filament\Concerns\HasExportAction;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -16,19 +31,19 @@ class ProductResource extends Resource
     use HasExportAction;
 
     protected static ?string $model            = Product::class;
-    protected static ?string $navigationIcon   = 'heroicon-o-shopping-bag';
-    protected static ?string $navigationGroup  = 'E-commerce';
+    protected static string | \BackedEnum | null $navigationIcon   = 'heroicon-o-shopping-bag';
+    protected static string | \UnitEnum | null $navigationGroup  = 'E-commerce';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\Section::make()->schema([
-                Forms\Components\TextInput::make('name')->label('Nom')->required()->maxLength(255),
-                Forms\Components\TextInput::make('price')->label('Prix')->numeric()->prefix('€')->step('0.01'),
+        return $schema->components([
+            Section::make()->schema([
+                TextInput::make('name')->label('Nom')->required()->maxLength(255),
+                TextInput::make('price')->label('Prix')->numeric()->prefix('€')->step('0.01'),
             ])->columns(2),
-            Forms\Components\Textarea::make('description')->label('Description')->rows(4)->columnSpanFull(),
-            Forms\Components\Select::make('categories')->label('Catégories')->relationship('category','name')->multiple()->preload(),
-            Forms\Components\Select::make('tags')->label('Tags')->relationship('tag','name')->multiple()->preload(),
+            Textarea::make('description')->label('Description')->rows(4)->columnSpanFull(),
+            Select::make('categories')->label('Catégories')->relationship('category','name')->multiple()->preload(),
+            Select::make('tags')->label('Tags')->relationship('tag','name')->multiple()->preload(),
         ]);
     }
 
@@ -36,21 +51,21 @@ class ProductResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('name')->label('Nom')->searchable()->sortable(),
-                Tables\Columns\TextColumn::make('price')->label('Prix')->money('EUR')->sortable(),
-                Tables\Columns\TextColumn::make('category.name')->label('Catégories')->badge()->separator(','),
-                Tables\Columns\TextColumn::make('created_at')->label('Créé')->dateTime('d/m/Y')->sortable()->toggleable(isToggledHiddenByDefault:true),
+                TextColumn::make('name')->label('Nom')->searchable()->sortable(),
+                TextColumn::make('price')->label('Prix')->money('EUR')->sortable(),
+                TextColumn::make('category.name')->label('Catégories')->badge()->separator(','),
+                TextColumn::make('created_at')->label('Créé')->dateTime('d/m/Y')->sortable()->toggleable(isToggledHiddenByDefault:true),
             ])
             ->filters([
-                Tables\Filters\TrashedFilter::make(),
+                TrashedFilter::make(),
 
             ])
             ->headerActions([static::getExportAction()])
-            ->actions([Tables\Actions\EditAction::make(), Tables\Actions\DeleteAction::make()])
-            ->bulkActions([Tables\Actions\BulkActionGroup::make([
-                Tables\Actions\DeleteBulkAction::make(),
-                Tables\Actions\ForceDeleteBulkAction::make(),
-                Tables\Actions\RestoreBulkAction::make(),
+            ->recordActions([EditAction::make(), DeleteAction::make()])
+            ->toolbarActions([BulkActionGroup::make([
+                DeleteBulkAction::make(),
+                ForceDeleteBulkAction::make(),
+                RestoreBulkAction::make(),
             ])])
             ->defaultSort('id', 'desc');
     }
@@ -74,9 +89,9 @@ class ProductResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListProducts::route('/'),
-            'create' => Pages\CreateProduct::route('/create'),
-            'edit'   => Pages\EditProduct::route('/{record}/edit'),
+            'index'  => ListProducts::route('/'),
+            'create' => CreateProduct::route('/create'),
+            'edit'   => EditProduct::route('/{record}/edit'),
         ];
     }
 }

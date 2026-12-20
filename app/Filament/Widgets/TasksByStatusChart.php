@@ -8,9 +8,9 @@ use Illuminate\Support\Facades\DB;
 
 class TasksByStatusChart extends ChartWidget
 {
-    protected static ?string $heading   = 'Tâches par statut';
+    protected ?string $heading   = 'Tâches par statut';
     protected static ?int    $sort      = 3;
-    protected static ?string $maxHeight = '250px';
+    protected ?string $maxHeight = '250px';
 
     protected function getData(): array
     {

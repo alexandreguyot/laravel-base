@@ -2,6 +2,12 @@
 
 namespace App\Providers\Filament;
 
+use Filament\Pages\Dashboard;
+use Filament\Widgets\AccountWidget;
+use App\Filament\Widgets\StatsOverview;
+use App\Filament\Widgets\UsersChart;
+use App\Filament\Widgets\TasksByStatusChart;
+use App\Filament\Widgets\CrmChart;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -14,7 +20,7 @@ use Filament\Support\Colors\Color;
 use Filament\Widgets;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
-use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
@@ -42,26 +48,26 @@ class AdminPanelProvider extends PanelProvider
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
             ->pages([
-                Pages\Dashboard::class,
+                Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->widgets([
-                Widgets\AccountWidget::class,
-                \App\Filament\Widgets\StatsOverview::class,
-                \App\Filament\Widgets\UsersChart::class,
-                \App\Filament\Widgets\TasksByStatusChart::class,
-                \App\Filament\Widgets\CrmChart::class,
+                AccountWidget::class,
+                StatsOverview::class,
+                UsersChart::class,
+                TasksByStatusChart::class,
+                CrmChart::class,
             ])
             ->navigationGroups([
-                NavigationGroup::make('Utilisateurs')->icon('heroicon-o-users'),
-                NavigationGroup::make('Contenu')->icon('heroicon-o-document-text'),
-                NavigationGroup::make('E-commerce')->icon('heroicon-o-shopping-bag'),
-                NavigationGroup::make('CRM')->icon('heroicon-o-briefcase'),
-                NavigationGroup::make('Formation')->icon('heroicon-o-academic-cap'),
-                NavigationGroup::make('Tâches')->icon('heroicon-o-check-circle'),
-                NavigationGroup::make('FAQ')->icon('heroicon-o-question-mark-circle'),
-                NavigationGroup::make('Contacts')->icon('heroicon-o-address-book'),
-                NavigationGroup::make('Paramètres')->icon('heroicon-o-cog'),
+                NavigationGroup::make('Utilisateurs'),
+                NavigationGroup::make('Contenu'),
+                NavigationGroup::make('E-commerce'),
+                NavigationGroup::make('CRM'),
+                NavigationGroup::make('Formation'),
+                NavigationGroup::make('Tâches'),
+                NavigationGroup::make('FAQ'),
+                NavigationGroup::make('Contacts'),
+                NavigationGroup::make('Paramètres'),
             ])
             ->middleware([
                 EncryptCookies::class,
@@ -69,7 +75,7 @@ class AdminPanelProvider extends PanelProvider
                 StartSession::class,
                 AuthenticateSession::class,
                 ShareErrorsFromSession::class,
-                VerifyCsrfToken::class,
+                PreventRequestForgery::class,
                 SubstituteBindings::class,
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,

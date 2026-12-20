@@ -1,9 +1,21 @@
 <?php
 namespace App\Filament\Resources;
+use Filament\Schemas\Schema;
+use Filament\Forms\Components\TextInput;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TrashedFilter;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\ForceDeleteBulkAction;
+use Filament\Actions\RestoreBulkAction;
+use App\Filament\Resources\PermissionResource\Pages\ListPermissions;
+use App\Filament\Resources\PermissionResource\Pages\CreatePermission;
+use App\Filament\Resources\PermissionResource\Pages\EditPermission;
 use App\Filament\Resources\PermissionResource\Pages;
 use App\Models\Permission;
 use Filament\Forms;
-use Filament\Forms\Form;
 use App\Filament\Concerns\HasExportAction;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -16,13 +28,13 @@ class PermissionResource extends Resource
     use HasExportAction;
 
     protected static ?string $model            = Permission::class;
-    protected static ?string $navigationIcon   = 'heroicon-o-key';
-    protected static ?string $navigationGroup  = 'Utilisateurs';
+    protected static string | \BackedEnum | null $navigationIcon   = 'heroicon-o-key';
+    protected static string | \UnitEnum | null $navigationGroup  = 'Utilisateurs';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\TextInput::make('title')->label('Titre')->required()->maxLength(255),
+        return $schema->components([
+            TextInput::make('title')->label('Titre')->required()->maxLength(255),
         ]);
     }
 
@@ -30,19 +42,19 @@ class PermissionResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('title')->label('Titre')->searchable()->sortable(),
-                Tables\Columns\TextColumn::make('created_at')->label('Créé')->dateTime('d/m/Y')->sortable()->toggleable(isToggledHiddenByDefault:true),
+                TextColumn::make('title')->label('Titre')->searchable()->sortable(),
+                TextColumn::make('created_at')->label('Créé')->dateTime('d/m/Y')->sortable()->toggleable(isToggledHiddenByDefault:true),
             ])
             ->filters([
-                Tables\Filters\TrashedFilter::make(),
+                TrashedFilter::make(),
 
             ])
             ->headerActions([static::getExportAction()])
-            ->actions([Tables\Actions\EditAction::make(), Tables\Actions\DeleteAction::make()])
-            ->bulkActions([Tables\Actions\BulkActionGroup::make([
-                Tables\Actions\DeleteBulkAction::make(),
-                Tables\Actions\ForceDeleteBulkAction::make(),
-                Tables\Actions\RestoreBulkAction::make(),
+            ->recordActions([EditAction::make(), DeleteAction::make()])
+            ->toolbarActions([BulkActionGroup::make([
+                DeleteBulkAction::make(),
+                ForceDeleteBulkAction::make(),
+                RestoreBulkAction::make(),
             ])])
             ->defaultSort('id', 'desc');
     }
@@ -66,9 +78,9 @@ class PermissionResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListPermissions::route('/'),
-            'create' => Pages\CreatePermission::route('/create'),
-            'edit'   => Pages\EditPermission::route('/{record}/edit'),
+            'index'  => ListPermissions::route('/'),
+            'create' => CreatePermission::route('/create'),
+            'edit'   => EditPermission::route('/{record}/edit'),
         ];
     }
 }

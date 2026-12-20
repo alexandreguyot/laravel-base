@@ -1,22 +1,16 @@
 @extends('layouts.admin')
 @section('content')
-<div class="row">
-    <div class="card bg-blueGray-100">
-        <div class="card-header">
-            <div class="card-header-container">
-                <h6 class="card-title">
-                    {{ trans('global.view') }}
+<x-ui.card>
+    <h2 class="text-xl font-semibold mb-4">
+        {{ trans('global.view') }}
                     {{ trans('cruds.testResult.title_singular') }}:
                     {{ trans('cruds.testResult.fields.id') }}
                     {{ $testResult->id }}
-                </h6>
-            </div>
-        </div>
+    </h2>
 
-        <div class="card-body">
             <div class="pt-3">
-                <table class="table table-view">
-                    <tbody class="bg-white">
+                <table class="table">
+                    <tbody>
                         <tr>
                             <th>
                                 {{ trans('cruds.testResult.fields.id') }}
@@ -31,7 +25,7 @@
                             </th>
                             <td>
                                 @if($testResult->test)
-                                    <span class="badge badge-relationship">{{ $testResult->test->title ?? '' }}</span>
+                                    <span class="badge badge-ghost">{{ $testResult->test->title ?? '' }}</span>
                                 @endif
                             </td>
                         </tr>
@@ -41,7 +35,7 @@
                             </th>
                             <td>
                                 @if($testResult->student)
-                                    <span class="badge badge-relationship">{{ $testResult->student->name ?? '' }}</span>
+                                    <span class="badge badge-ghost">{{ $testResult->student->name ?? '' }}</span>
                                 @endif
                             </td>
                         </tr>
@@ -56,9 +50,9 @@
                     </tbody>
                 </table>
             </div>
-            <div class="form-group">
+            <div class="flex flex-wrap gap-2 mt-6">
                 @can('test_result_edit')
-                    <a href="{{ route('test-results.edit', $testResult) }}" class="btn btn-indigo mr-2">
+                    <a href="{{ route('test-results.edit', $testResult) }}" class="btn btn-primary">
                         {{ trans('global.edit') }}
                     </a>
                 @endcan
@@ -66,7 +60,5 @@
                     {{ trans('global.back') }}
                 </a>
             </div>
-        </div>
-    </div>
-</div>
+        </x-ui.card>
 @endsection

@@ -1,9 +1,24 @@
 <?php
 namespace App\Filament\Resources;
+use Filament\Schemas\Schema;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\RichEditor;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TrashedFilter;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\ForceDeleteBulkAction;
+use Filament\Actions\RestoreBulkAction;
+use App\Filament\Resources\FaqQuestionResource\Pages\ListFaqQuestions;
+use App\Filament\Resources\FaqQuestionResource\Pages\CreateFaqQuestion;
+use App\Filament\Resources\FaqQuestionResource\Pages\EditFaqQuestion;
 use App\Filament\Resources\FaqQuestionResource\Pages;
 use App\Models\FaqQuestion;
 use Filament\Forms;
-use Filament\Forms\Form;
 use App\Filament\Concerns\HasExportAction;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -16,15 +31,15 @@ class FaqQuestionResource extends Resource
     use HasExportAction;
 
     protected static ?string $model            = FaqQuestion::class;
-    protected static ?string $navigationIcon   = 'heroicon-o-question-mark-circle';
-    protected static ?string $navigationGroup  = 'FAQ';
+    protected static string | \BackedEnum | null $navigationIcon   = 'heroicon-o-question-mark-circle';
+    protected static string | \UnitEnum | null $navigationGroup  = 'FAQ';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\Select::make('category_id')->label('Catégorie')->relationship('category','category')->searchable()->preload(),
-            Forms\Components\TextInput::make('question')->label('Question')->required()->maxLength(255)->columnSpanFull(),
-            Forms\Components\RichEditor::make('answer')->label('Réponse')->columnSpanFull(),
+        return $schema->components([
+            Select::make('category_id')->label('Catégorie')->relationship('category','category')->searchable()->preload(),
+            TextInput::make('question')->label('Question')->required()->maxLength(255)->columnSpanFull(),
+            RichEditor::make('answer')->label('Réponse')->columnSpanFull(),
         ]);
     }
 
@@ -32,20 +47,20 @@ class FaqQuestionResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('question')->label('Question')->searchable()->sortable()->limit(60),
-                Tables\Columns\TextColumn::make('category.category')->label('Catégorie')->badge(),
-                Tables\Columns\TextColumn::make('created_at')->label('Créé')->dateTime('d/m/Y')->sortable()->toggleable(isToggledHiddenByDefault:true),
+                TextColumn::make('question')->label('Question')->searchable()->sortable()->limit(60),
+                TextColumn::make('category.category')->label('Catégorie')->badge(),
+                TextColumn::make('created_at')->label('Créé')->dateTime('d/m/Y')->sortable()->toggleable(isToggledHiddenByDefault:true),
             ])
             ->filters([
-                Tables\Filters\TrashedFilter::make(),
-                Tables\Filters\SelectFilter::make('category')->label('Catégorie')->relationship('category','category'),
+                TrashedFilter::make(),
+                SelectFilter::make('category')->label('Catégorie')->relationship('category','category'),
             ])
             ->headerActions([static::getExportAction()])
-            ->actions([Tables\Actions\EditAction::make(), Tables\Actions\DeleteAction::make()])
-            ->bulkActions([Tables\Actions\BulkActionGroup::make([
-                Tables\Actions\DeleteBulkAction::make(),
-                Tables\Actions\ForceDeleteBulkAction::make(),
-                Tables\Actions\RestoreBulkAction::make(),
+            ->recordActions([EditAction::make(), DeleteAction::make()])
+            ->toolbarActions([BulkActionGroup::make([
+                DeleteBulkAction::make(),
+                ForceDeleteBulkAction::make(),
+                RestoreBulkAction::make(),
             ])])
             ->defaultSort('id', 'desc');
     }
@@ -69,9 +84,9 @@ class FaqQuestionResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListFaqQuestions::route('/'),
-            'create' => Pages\CreateFaqQuestion::route('/create'),
-            'edit'   => Pages\EditFaqQuestion::route('/{record}/edit'),
+            'index'  => ListFaqQuestions::route('/'),
+            'create' => CreateFaqQuestion::route('/create'),
+            'edit'   => EditFaqQuestion::route('/{record}/edit'),
         ];
     }
 }

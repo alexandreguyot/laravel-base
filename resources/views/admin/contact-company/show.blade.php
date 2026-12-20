@@ -1,22 +1,16 @@
 @extends('layouts.admin')
 @section('content')
-<div class="row">
-    <div class="card bg-blueGray-100">
-        <div class="card-header">
-            <div class="card-header-container">
-                <h6 class="card-title">
-                    {{ trans('global.view') }}
+<x-ui.card>
+    <h2 class="text-xl font-semibold mb-4">
+        {{ trans('global.view') }}
                     {{ trans('cruds.contactCompany.title_singular') }}:
                     {{ trans('cruds.contactCompany.fields.id') }}
                     {{ $contactCompany->id }}
-                </h6>
-            </div>
-        </div>
+    </h2>
 
-        <div class="card-body">
             <div class="pt-3">
-                <table class="table table-view">
-                    <tbody class="bg-white">
+                <table class="table">
+                    <tbody>
                         <tr>
                             <th>
                                 {{ trans('cruds.contactCompany.fields.id') }}
@@ -60,9 +54,9 @@
                     </tbody>
                 </table>
             </div>
-            <div class="form-group">
+            <div class="flex flex-wrap gap-2 mt-6">
                 @can('contact_company_edit')
-                    <a href="{{ route('contact-companies.edit', $contactCompany) }}" class="btn btn-indigo mr-2">
+                    <a href="{{ route('contact-companies.edit', $contactCompany) }}" class="btn btn-primary">
                         {{ trans('global.edit') }}
                     </a>
                 @endcan
@@ -70,7 +64,5 @@
                     {{ trans('global.back') }}
                 </a>
             </div>
-        </div>
-    </div>
-</div>
+        </x-ui.card>
 @endsection

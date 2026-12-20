@@ -2,10 +2,27 @@
 
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Toggle;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Filters\TrashedFilter;
+use Filament\Tables\Filters\Filter;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\ForceDeleteBulkAction;
+use Filament\Actions\RestoreBulkAction;
+use App\Filament\Resources\UserResource\Pages\ListUsers;
+use App\Filament\Resources\UserResource\Pages\CreateUser;
+use App\Filament\Resources\UserResource\Pages\EditUser;
 use App\Filament\Resources\UserResource\Pages;
 use App\Models\User;
 use Filament\Forms;
-use Filament\Forms\Form;
 use App\Filament\Concerns\HasExportAction;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -19,27 +36,27 @@ class UserResource extends Resource
     use HasExportAction;
 
     protected static ?string $model = User::class;
-    protected static ?string $navigationIcon  = 'heroicon-o-users';
-    protected static ?string $navigationGroup = 'Utilisateurs';
+    protected static string | \BackedEnum | null $navigationIcon  = 'heroicon-o-users';
+    protected static string | \UnitEnum | null $navigationGroup = 'Utilisateurs';
     protected static ?string $label           = 'Utilisateur';
     protected static ?string $pluralLabel     = 'Utilisateurs';
     protected static ?int    $navigationSort  = 1;
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\Section::make('Informations')->schema([
-                Forms\Components\TextInput::make('name')
+        return $schema->components([
+            Section::make('Informations')->schema([
+                TextInput::make('name')
                     ->label('Nom')
                     ->required()
                     ->maxLength(255),
-                Forms\Components\TextInput::make('email')
+                TextInput::make('email')
                     ->label('Email')
                     ->email()
                     ->required()
                     ->unique(ignoreRecord: true)
                     ->maxLength(255),
-                Forms\Components\TextInput::make('password')
+                TextInput::make('password')
                     ->label('Mot de passe')
                     ->password()
                     ->dehydrateStateUsing(fn ($state) => Hash::make($state))
@@ -47,16 +64,16 @@ class UserResource extends Resource
                     ->required(fn (string $context) => $context === 'create'),
             ])->columns(2),
 
-            Forms\Components\Section::make('Accès')->schema([
-                Forms\Components\Select::make('roles')
+            Section::make('Accès')->schema([
+                Select::make('roles')
                     ->label('Rôles')
                     ->relationship('roles', 'title')
                     ->multiple()
                     ->preload(),
-                Forms\Components\Toggle::make('is_approved')
+                Toggle::make('is_approved')
                     ->label('Approuvé')
                     ->default(true),
-                Forms\Components\Select::make('locale')
+                Select::make('locale')
                     ->label('Langue')
                     ->options(['fr' => 'Français', 'en' => 'English'])
                     ->default('fr'),
@@ -68,45 +85,45 @@ class UserResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('name')
+                TextColumn::make('name')
                     ->label('Nom')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('email')
+                TextColumn::make('email')
                     ->searchable()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('roles.title')
+                TextColumn::make('roles.title')
                     ->label('Rôles')
                     ->badge()
                     ->separator(','),
-                Tables\Columns\IconColumn::make('is_approved')
+                IconColumn::make('is_approved')
                     ->label('Approuvé')
                     ->boolean(),
-                Tables\Columns\IconColumn::make('email_verified_at')
+                IconColumn::make('email_verified_at')
                     ->label('Vérifié')
                     ->boolean()
                     ->getStateUsing(fn ($record) => (bool) $record->email_verified_at),
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->label('Créé le')
                     ->dateTime('d/m/Y')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                Tables\Filters\TrashedFilter::make(),
-                Tables\Filters\Filter::make('is_approved')
+                TrashedFilter::make(),
+                Filter::make('is_approved')
                     ->label('Approuvés seulement')
                     ->query(fn (Builder $query) => $query->where('is_approved', true)),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                    Tables\Actions\ForceDeleteBulkAction::make(),
-                    Tables\Actions\RestoreBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
+                    ForceDeleteBulkAction::make(),
+                    RestoreBulkAction::make(),
                 ]),
             ])
             ->defaultSort('created_at', 'desc');
@@ -132,9 +149,9 @@ class UserResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListUsers::route('/'),
-            'create' => Pages\CreateUser::route('/create'),
-            'edit'   => Pages\EditUser::route('/{record}/edit'),
+            'index'  => ListUsers::route('/'),
+            'create' => CreateUser::route('/create'),
+            'edit'   => EditUser::route('/{record}/edit'),
         ];
     }
 }

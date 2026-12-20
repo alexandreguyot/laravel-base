@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use Illuminate\Support\Facades\Schema;
+use App\Models\AppSetting;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -69,10 +71,10 @@ class SettingsController extends Controller
     protected function getSetting(string $key, mixed $default = null): mixed
     {
         $settings = Cache::remember('app_settings', 300, function () {
-            if (! \Illuminate\Support\Facades\Schema::hasTable('app_settings')) {
+            if (! Schema::hasTable('app_settings')) {
                 return collect();
             }
-            return \App\Models\AppSetting::all()->pluck('value', 'key');
+            return AppSetting::all()->pluck('value', 'key');
         });
 
         return $settings->get($key, $default);
@@ -80,11 +82,11 @@ class SettingsController extends Controller
 
     protected function saveSetting(string $key, string $value): void
     {
-        if (! \Illuminate\Support\Facades\Schema::hasTable('app_settings')) {
+        if (! Schema::hasTable('app_settings')) {
             return;
         }
 
-        \App\Models\AppSetting::updateOrCreate(
+        AppSetting::updateOrCreate(
             ['key' => $key],
             ['value' => $value, 'type' => 'string']
         );

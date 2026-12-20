@@ -1,9 +1,22 @@
 <?php
 namespace App\Filament\Resources;
+use Filament\Schemas\Schema;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Textarea;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TrashedFilter;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\ForceDeleteBulkAction;
+use Filament\Actions\RestoreBulkAction;
+use App\Filament\Resources\ProductCategoryResource\Pages\ListProductCategories;
+use App\Filament\Resources\ProductCategoryResource\Pages\CreateProductCategory;
+use App\Filament\Resources\ProductCategoryResource\Pages\EditProductCategory;
 use App\Filament\Resources\ProductCategoryResource\Pages;
 use App\Models\ProductCategory;
 use Filament\Forms;
-use Filament\Forms\Form;
 use App\Filament\Concerns\HasExportAction;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -16,14 +29,14 @@ class ProductCategoryResource extends Resource
     use HasExportAction;
 
     protected static ?string $model            = ProductCategory::class;
-    protected static ?string $navigationIcon   = 'heroicon-o-tag';
-    protected static ?string $navigationGroup  = 'E-commerce';
+    protected static string | \BackedEnum | null $navigationIcon   = 'heroicon-o-tag';
+    protected static string | \UnitEnum | null $navigationGroup  = 'E-commerce';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\TextInput::make('name')->label('Nom')->required()->maxLength(255),
-            Forms\Components\Textarea::make('description')->label('Description')->rows(3),
+        return $schema->components([
+            TextInput::make('name')->label('Nom')->required()->maxLength(255),
+            Textarea::make('description')->label('Description')->rows(3),
         ]);
     }
 
@@ -31,19 +44,19 @@ class ProductCategoryResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('name')->label('Nom')->searchable()->sortable(),
-                Tables\Columns\TextColumn::make('created_at')->label('Créé')->dateTime('d/m/Y')->sortable()->toggleable(isToggledHiddenByDefault:true),
+                TextColumn::make('name')->label('Nom')->searchable()->sortable(),
+                TextColumn::make('created_at')->label('Créé')->dateTime('d/m/Y')->sortable()->toggleable(isToggledHiddenByDefault:true),
             ])
             ->filters([
-                Tables\Filters\TrashedFilter::make(),
+                TrashedFilter::make(),
 
             ])
             ->headerActions([static::getExportAction()])
-            ->actions([Tables\Actions\EditAction::make(), Tables\Actions\DeleteAction::make()])
-            ->bulkActions([Tables\Actions\BulkActionGroup::make([
-                Tables\Actions\DeleteBulkAction::make(),
-                Tables\Actions\ForceDeleteBulkAction::make(),
-                Tables\Actions\RestoreBulkAction::make(),
+            ->recordActions([EditAction::make(), DeleteAction::make()])
+            ->toolbarActions([BulkActionGroup::make([
+                DeleteBulkAction::make(),
+                ForceDeleteBulkAction::make(),
+                RestoreBulkAction::make(),
             ])])
             ->defaultSort('id', 'desc');
     }
@@ -67,9 +80,9 @@ class ProductCategoryResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListProductCategories::route('/'),
-            'create' => Pages\CreateProductCategory::route('/create'),
-            'edit'   => Pages\EditProductCategory::route('/{record}/edit'),
+            'index'  => ListProductCategories::route('/'),
+            'create' => CreateProductCategory::route('/create'),
+            'edit'   => EditProductCategory::route('/{record}/edit'),
         ];
     }
 }

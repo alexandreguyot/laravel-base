@@ -42,7 +42,7 @@
         <x-ui.stat
             title="{{ trans('cruds.task.title') }}"
             value="{{ \App\Models\Task::count() }}"
-            icon="list-checks"
+            icon="list-check"
             variant="accent"
             desc="tâches enregistrées"
         />

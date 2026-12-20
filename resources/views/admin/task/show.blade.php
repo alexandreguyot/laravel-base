@@ -1,22 +1,16 @@
 @extends('layouts.admin')
 @section('content')
-<div class="row">
-    <div class="card bg-blueGray-100">
-        <div class="card-header">
-            <div class="card-header-container">
-                <h6 class="card-title">
-                    {{ trans('global.view') }}
+<x-ui.card>
+    <h2 class="text-xl font-semibold mb-4">
+        {{ trans('global.view') }}
                     {{ trans('cruds.task.title_singular') }}:
                     {{ trans('cruds.task.fields.id') }}
                     {{ $task->id }}
-                </h6>
-            </div>
-        </div>
+    </h2>
 
-        <div class="card-body">
             <div class="pt-3">
-                <table class="table table-view">
-                    <tbody class="bg-white">
+                <table class="table">
+                    <tbody>
                         <tr>
                             <th>
                                 {{ trans('cruds.task.fields.id') }}
@@ -47,7 +41,7 @@
                             </th>
                             <td>
                                 @if($task->status)
-                                    <span class="badge badge-relationship">{{ $task->status->name ?? '' }}</span>
+                                    <span class="badge badge-ghost">{{ $task->status->name ?? '' }}</span>
                                 @endif
                             </td>
                         </tr>
@@ -57,7 +51,7 @@
                             </th>
                             <td>
                                 @foreach($task->tag as $key => $entry)
-                                    <span class="badge badge-relationship">{{ $entry->name }}</span>
+                                    <span class="badge badge-ghost">{{ $entry->name }}</span>
                                 @endforeach
                             </td>
                         </tr>
@@ -67,7 +61,7 @@
                             </th>
                             <td>
                                 @foreach($task->attachment as $key => $entry)
-                                    <a class="link-light-blue" href="{{ $entry['url'] }}">
+                                    <a class="link link-primary" href="{{ $entry['url'] }}">
                                         <i class="far fa-file">
                                         </i>
                                         {{ $entry['file_name'] }}
@@ -89,16 +83,16 @@
                             </th>
                             <td>
                                 @if($task->assignedTo)
-                                    <span class="badge badge-relationship">{{ $task->assignedTo->name ?? '' }}</span>
+                                    <span class="badge badge-ghost">{{ $task->assignedTo->name ?? '' }}</span>
                                 @endif
                             </td>
                         </tr>
                     </tbody>
                 </table>
             </div>
-            <div class="form-group">
+            <div class="flex flex-wrap gap-2 mt-6">
                 @can('task_edit')
-                    <a href="{{ route('tasks.edit', $task) }}" class="btn btn-indigo mr-2">
+                    <a href="{{ route('tasks.edit', $task) }}" class="btn btn-primary">
                         {{ trans('global.edit') }}
                     </a>
                 @endcan
@@ -106,7 +100,5 @@
                     {{ trans('global.back') }}
                 </a>
             </div>
-        </div>
-    </div>
-</div>
+        </x-ui.card>
 @endsection

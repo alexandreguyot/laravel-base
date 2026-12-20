@@ -1,22 +1,16 @@
 @extends('layouts.admin')
 @section('content')
-<div class="row">
-    <div class="card bg-blueGray-100">
-        <div class="card-header">
-            <div class="card-header-container">
-                <h6 class="card-title">
-                    {{ trans('global.view') }}
+<x-ui.card>
+    <h2 class="text-xl font-semibold mb-4">
+        {{ trans('global.view') }}
                     {{ trans('cruds.lesson.title_singular') }}:
                     {{ trans('cruds.lesson.fields.id') }}
                     {{ $lesson->id }}
-                </h6>
-            </div>
-        </div>
+    </h2>
 
-        <div class="card-body">
             <div class="pt-3">
-                <table class="table table-view">
-                    <tbody class="bg-white">
+                <table class="table">
+                    <tbody>
                         <tr>
                             <th>
                                 {{ trans('cruds.lesson.fields.id') }}
@@ -31,7 +25,7 @@
                             </th>
                             <td>
                                 @if($lesson->course)
-                                    <span class="badge badge-relationship">{{ $lesson->course->title ?? '' }}</span>
+                                    <span class="badge badge-ghost">{{ $lesson->course->title ?? '' }}</span>
                                 @endif
                             </td>
                         </tr>
@@ -77,7 +71,7 @@
                             </th>
                             <td>
                                 @foreach($lesson->video as $key => $entry)
-                                    <a class="link-light-blue" href="{{ $entry['url'] }}">
+                                    <a class="link link-primary" href="{{ $entry['url'] }}">
                                         <i class="far fa-file">
                                         </i>
                                         {{ $entry['file_name'] }}
@@ -112,9 +106,9 @@
                     </tbody>
                 </table>
             </div>
-            <div class="form-group">
+            <div class="flex flex-wrap gap-2 mt-6">
                 @can('lesson_edit')
-                    <a href="{{ route('lessons.edit', $lesson) }}" class="btn btn-indigo mr-2">
+                    <a href="{{ route('lessons.edit', $lesson) }}" class="btn btn-primary">
                         {{ trans('global.edit') }}
                     </a>
                 @endcan
@@ -122,7 +116,5 @@
                     {{ trans('global.back') }}
                 </a>
             </div>
-        </div>
-    </div>
-</div>
+        </x-ui.card>
 @endsection

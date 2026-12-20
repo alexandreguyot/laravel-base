@@ -9,9 +9,9 @@ use Flowframe\Trend\TrendValue;
 
 class UsersChart extends ChartWidget
 {
-    protected static ?string $heading    = 'Nouveaux utilisateurs';
+    protected ?string $heading    = 'Nouveaux utilisateurs';
     protected static ?int    $sort       = 2;
-    protected static ?string $maxHeight  = '250px';
+    protected ?string $maxHeight  = '250px';
 
     public ?string $filter = '30';
 

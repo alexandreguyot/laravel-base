@@ -9,9 +9,9 @@ use Flowframe\Trend\TrendValue;
 
 class CrmChart extends ChartWidget
 {
-    protected static ?string $heading   = 'Nouveaux clients CRM';
+    protected ?string $heading   = 'Nouveaux clients CRM';
     protected static ?int    $sort      = 4;
-    protected static ?string $maxHeight = '250px';
+    protected ?string $maxHeight = '250px';
 
     public ?string $filter = '90';
 

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use Filament\Schemas\Schema;
 use App\Models\ImConversation;
 use App\Models\ImMessage;
 use App\Models\User;
@@ -10,7 +11,6 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
-use Filament\Forms\Form;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Support\Collection;
@@ -19,11 +19,11 @@ class Messaging extends Page implements HasForms
 {
     use InteractsWithForms;
 
-    protected static ?string $navigationIcon  = 'heroicon-o-chat-bubble-left-right';
+    protected static string | \BackedEnum | null $navigationIcon  = 'heroicon-o-chat-bubble-left-right';
     protected static ?string $navigationLabel = 'Messagerie';
-    protected static ?string $navigationGroup = 'Communication';
+    protected static string | \UnitEnum | null $navigationGroup = 'Communication';
     protected static ?int    $navigationSort  = 1;
-    protected static string  $view            = 'filament.pages.messaging';
+    protected string  $view            = 'filament.pages.messaging';
 
     // Conversation active
     public ?int $activeConversationId = null;
@@ -45,10 +45,10 @@ class Messaging extends Page implements HasForms
         return ['newConvForm'];
     }
 
-    public function newConvForm(Form $form): Form
+    public function newConvForm(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 TextInput::make('subject')
                     ->label('Sujet')
                     ->required()

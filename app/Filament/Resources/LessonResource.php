@@ -1,9 +1,29 @@
 <?php
 namespace App\Filament\Resources;
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\RichEditor;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Filters\TrashedFilter;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\ForceDeleteBulkAction;
+use Filament\Actions\RestoreBulkAction;
+use App\Filament\Resources\LessonResource\Pages\ListLessons;
+use App\Filament\Resources\LessonResource\Pages\CreateLesson;
+use App\Filament\Resources\LessonResource\Pages\EditLesson;
 use App\Filament\Resources\LessonResource\Pages;
 use App\Models\Lesson;
 use Filament\Forms;
-use Filament\Forms\Form;
 use App\Filament\Concerns\HasExportAction;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -16,21 +36,21 @@ class LessonResource extends Resource
     use HasExportAction;
 
     protected static ?string $model            = Lesson::class;
-    protected static ?string $navigationIcon   = 'heroicon-o-book-open';
-    protected static ?string $navigationGroup  = 'Formation';
+    protected static string | \BackedEnum | null $navigationIcon   = 'heroicon-o-book-open';
+    protected static string | \UnitEnum | null $navigationGroup  = 'Formation';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\Section::make()->schema([
-                Forms\Components\Select::make('course_id')->label('Cours')->relationship('course','title')->searchable()->preload()->required(),
-                Forms\Components\TextInput::make('title')->label('Titre')->required()->maxLength(255),
-                Forms\Components\TextInput::make('position')->label('Position')->numeric()->default(0),
-                Forms\Components\Toggle::make('is_published')->label('Publié')->inline(false),
-                Forms\Components\Toggle::make('is_free')->label('Gratuit')->inline(false),
+        return $schema->components([
+            Section::make()->schema([
+                Select::make('course_id')->label('Cours')->relationship('course','title')->searchable()->preload()->required(),
+                TextInput::make('title')->label('Titre')->required()->maxLength(255),
+                TextInput::make('position')->label('Position')->numeric()->default(0),
+                Toggle::make('is_published')->label('Publié')->inline(false),
+                Toggle::make('is_free')->label('Gratuit')->inline(false),
             ])->columns(3),
-            Forms\Components\Textarea::make('short_text')->label('Résumé')->rows(2)->columnSpanFull(),
-            Forms\Components\RichEditor::make('long_text')->label('Contenu')->columnSpanFull(),
+            Textarea::make('short_text')->label('Résumé')->rows(2)->columnSpanFull(),
+            RichEditor::make('long_text')->label('Contenu')->columnSpanFull(),
         ]);
     }
 
@@ -38,23 +58,23 @@ class LessonResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('title')->label('Titre')->searchable()->sortable(),
-                Tables\Columns\TextColumn::make('course.title')->label('Cours')->badge(),
-                Tables\Columns\TextColumn::make('position')->label('Pos.')->sortable(),
-                Tables\Columns\IconColumn::make('is_published')->label('Publié')->boolean(),
-                Tables\Columns\IconColumn::make('is_free')->label('Gratuit')->boolean(),
+                TextColumn::make('title')->label('Titre')->searchable()->sortable(),
+                TextColumn::make('course.title')->label('Cours')->badge(),
+                TextColumn::make('position')->label('Pos.')->sortable(),
+                IconColumn::make('is_published')->label('Publié')->boolean(),
+                IconColumn::make('is_free')->label('Gratuit')->boolean(),
             ])
             ->filters([
-                Tables\Filters\TrashedFilter::make(),
-                Tables\Filters\SelectFilter::make('course')->label('Cours')->relationship('course','title'),
-                Tables\Filters\TernaryFilter::make('is_published')->label('Publié'),
+                TrashedFilter::make(),
+                SelectFilter::make('course')->label('Cours')->relationship('course','title'),
+                TernaryFilter::make('is_published')->label('Publié'),
             ])
             ->headerActions([static::getExportAction()])
-            ->actions([Tables\Actions\EditAction::make(), Tables\Actions\DeleteAction::make()])
-            ->bulkActions([Tables\Actions\BulkActionGroup::make([
-                Tables\Actions\DeleteBulkAction::make(),
-                Tables\Actions\ForceDeleteBulkAction::make(),
-                Tables\Actions\RestoreBulkAction::make(),
+            ->recordActions([EditAction::make(), DeleteAction::make()])
+            ->toolbarActions([BulkActionGroup::make([
+                DeleteBulkAction::make(),
+                ForceDeleteBulkAction::make(),
+                RestoreBulkAction::make(),
             ])])
             ->defaultSort('id', 'desc');
     }
@@ -78,9 +98,9 @@ class LessonResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListLessons::route('/'),
-            'create' => Pages\CreateLesson::route('/create'),
-            'edit'   => Pages\EditLesson::route('/{record}/edit'),
+            'index'  => ListLessons::route('/'),
+            'create' => CreateLesson::route('/create'),
+            'edit'   => EditLesson::route('/{record}/edit'),
         ];
     }
 }

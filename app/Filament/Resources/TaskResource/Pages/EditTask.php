@@ -1,11 +1,14 @@
 <?php
 namespace App\Filament\Resources\TaskResource\Pages;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\ForceDeleteAction;
+use Filament\Actions\RestoreAction;
 use App\Filament\Resources\TaskResource;
 use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
 class EditTask extends EditRecord {
     protected static string $resource = TaskResource::class;
     protected function getHeaderActions(): array {
-        return [Actions\DeleteAction::make(), Actions\ForceDeleteAction::make(), Actions\RestoreAction::make()];
+        return [DeleteAction::make(), ForceDeleteAction::make(), RestoreAction::make()];
     }
 }

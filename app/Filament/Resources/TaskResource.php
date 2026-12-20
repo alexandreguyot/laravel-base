@@ -1,9 +1,26 @@
 <?php
 namespace App\Filament\Resources;
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Textarea;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TrashedFilter;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\ForceDeleteBulkAction;
+use Filament\Actions\RestoreBulkAction;
+use App\Filament\Resources\TaskResource\Pages\ListTasks;
+use App\Filament\Resources\TaskResource\Pages\CreateTask;
+use App\Filament\Resources\TaskResource\Pages\EditTask;
 use App\Filament\Resources\TaskResource\Pages;
 use App\Models\Task;
 use Filament\Forms;
-use Filament\Forms\Form;
 use App\Filament\Concerns\HasExportAction;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -16,20 +33,20 @@ class TaskResource extends Resource
     use HasExportAction;
 
     protected static ?string $model            = Task::class;
-    protected static ?string $navigationIcon   = 'heroicon-o-check-circle';
-    protected static ?string $navigationGroup  = 'Tâches';
+    protected static string | \BackedEnum | null $navigationIcon   = 'heroicon-o-check-circle';
+    protected static string | \UnitEnum | null $navigationGroup  = 'Tâches';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\Section::make()->schema([
-                Forms\Components\TextInput::make('name')->label('Tâche')->required()->maxLength(255)->columnSpanFull(),
-                Forms\Components\Select::make('status_id')->label('Statut')->relationship('status','name')->searchable()->preload(),
-                Forms\Components\Select::make('assigned_to_id')->label('Assignée à')->relationship('assignedTo','name')->searchable()->preload(),
-                Forms\Components\DatePicker::make('due_date')->label('Échéance')->displayFormat('d/m/Y'),
+        return $schema->components([
+            Section::make()->schema([
+                TextInput::make('name')->label('Tâche')->required()->maxLength(255)->columnSpanFull(),
+                Select::make('status_id')->label('Statut')->relationship('status','name')->searchable()->preload(),
+                Select::make('assigned_to_id')->label('Assignée à')->relationship('assignedTo','name')->searchable()->preload(),
+                DatePicker::make('due_date')->label('Échéance')->displayFormat('d/m/Y'),
             ])->columns(3),
-            Forms\Components\Textarea::make('description')->label('Description')->rows(4)->columnSpanFull(),
-            Forms\Components\Select::make('tags')->label('Tags')->relationship('tag','name')->multiple()->preload(),
+            Textarea::make('description')->label('Description')->rows(4)->columnSpanFull(),
+            Select::make('tags')->label('Tags')->relationship('tag','name')->multiple()->preload(),
         ]);
     }
 
@@ -37,22 +54,22 @@ class TaskResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('name')->label('Tâche')->searchable()->sortable(),
-                Tables\Columns\TextColumn::make('status.name')->label('Statut')->badge(),
-                Tables\Columns\TextColumn::make('assignedTo.name')->label('Assignée à'),
-                Tables\Columns\TextColumn::make('due_date')->label('Échéance')->date('d/m/Y')->sortable(),
-                Tables\Columns\TextColumn::make('created_at')->label('Créé')->dateTime('d/m/Y')->sortable()->toggleable(isToggledHiddenByDefault:true),
+                TextColumn::make('name')->label('Tâche')->searchable()->sortable(),
+                TextColumn::make('status.name')->label('Statut')->badge(),
+                TextColumn::make('assignedTo.name')->label('Assignée à'),
+                TextColumn::make('due_date')->label('Échéance')->date('d/m/Y')->sortable(),
+                TextColumn::make('created_at')->label('Créé')->dateTime('d/m/Y')->sortable()->toggleable(isToggledHiddenByDefault:true),
             ])
             ->filters([
-                Tables\Filters\TrashedFilter::make(),
-                Tables\Filters\SelectFilter::make('status')->label('Statut')->relationship('status','name'),
+                TrashedFilter::make(),
+                SelectFilter::make('status')->label('Statut')->relationship('status','name'),
             ])
             ->headerActions([static::getExportAction()])
-            ->actions([Tables\Actions\EditAction::make(), Tables\Actions\DeleteAction::make()])
-            ->bulkActions([Tables\Actions\BulkActionGroup::make([
-                Tables\Actions\DeleteBulkAction::make(),
-                Tables\Actions\ForceDeleteBulkAction::make(),
-                Tables\Actions\RestoreBulkAction::make(),
+            ->recordActions([EditAction::make(), DeleteAction::make()])
+            ->toolbarActions([BulkActionGroup::make([
+                DeleteBulkAction::make(),
+                ForceDeleteBulkAction::make(),
+                RestoreBulkAction::make(),
             ])])
             ->defaultSort('created_at', 'desc');
     }
@@ -76,9 +93,9 @@ class TaskResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListTasks::route('/'),
-            'create' => Pages\CreateTask::route('/create'),
-            'edit'   => Pages\EditTask::route('/{record}/edit'),
+            'index'  => ListTasks::route('/'),
+            'create' => CreateTask::route('/create'),
+            'edit'   => EditTask::route('/{record}/edit'),
         ];
     }
 }

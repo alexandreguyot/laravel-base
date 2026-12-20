@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
@@ -46,7 +47,7 @@ class GenericExport implements FromCollection, WithHeadings, WithMapping, Should
 
         foreach (array_keys($this->columns) as $col) {
             $value = $row->{$col};
-            if ($value instanceof \Carbon\Carbon) {
+            if ($value instanceof Carbon) {
                 $value = $value->format('d/m/Y H:i');
             } elseif (is_bool($value)) {
                 $value = $value ? 'Oui' : 'Non';

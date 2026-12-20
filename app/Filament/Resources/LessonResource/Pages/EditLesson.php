@@ -1,11 +1,14 @@
 <?php
 namespace App\Filament\Resources\LessonResource\Pages;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\ForceDeleteAction;
+use Filament\Actions\RestoreAction;
 use App\Filament\Resources\LessonResource;
 use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
 class EditLesson extends EditRecord {
     protected static string $resource = LessonResource::class;
     protected function getHeaderActions(): array {
-        return [Actions\DeleteAction::make(), Actions\ForceDeleteAction::make(), Actions\RestoreAction::make()];
+        return [DeleteAction::make(), ForceDeleteAction::make(), RestoreAction::make()];
     }
 }

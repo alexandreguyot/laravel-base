@@ -1,9 +1,27 @@
 <?php
 namespace App\Filament\Resources;
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\Textarea;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Filters\TrashedFilter;
+use Filament\Tables\Filters\TernaryFilter;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\ForceDeleteBulkAction;
+use Filament\Actions\RestoreBulkAction;
+use App\Filament\Resources\CourseResource\Pages\ListCourses;
+use App\Filament\Resources\CourseResource\Pages\CreateCourse;
+use App\Filament\Resources\CourseResource\Pages\EditCourse;
 use App\Filament\Resources\CourseResource\Pages;
 use App\Models\Course;
 use Filament\Forms;
-use Filament\Forms\Form;
 use App\Filament\Concerns\HasExportAction;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -16,19 +34,19 @@ class CourseResource extends Resource
     use HasExportAction;
 
     protected static ?string $model            = Course::class;
-    protected static ?string $navigationIcon   = 'heroicon-o-academic-cap';
-    protected static ?string $navigationGroup  = 'Formation';
+    protected static string | \BackedEnum | null $navigationIcon   = 'heroicon-o-academic-cap';
+    protected static string | \UnitEnum | null $navigationGroup  = 'Formation';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([
-            Forms\Components\Section::make()->schema([
-                Forms\Components\TextInput::make('title')->label('Titre')->required()->maxLength(255),
-                Forms\Components\Select::make('teacher_id')->label('Formateur')->relationship('teacher','name')->searchable()->preload(),
-                Forms\Components\TextInput::make('price')->label('Prix')->numeric()->prefix('€'),
-                Forms\Components\Toggle::make('is_published')->label('Publié')->inline(false),
+        return $schema->components([
+            Section::make()->schema([
+                TextInput::make('title')->label('Titre')->required()->maxLength(255),
+                Select::make('teacher_id')->label('Formateur')->relationship('teacher','name')->searchable()->preload(),
+                TextInput::make('price')->label('Prix')->numeric()->prefix('€'),
+                Toggle::make('is_published')->label('Publié')->inline(false),
             ])->columns(2),
-            Forms\Components\Textarea::make('description')->label('Description')->rows(4)->columnSpanFull(),
+            Textarea::make('description')->label('Description')->rows(4)->columnSpanFull(),
         ]);
     }
 
@@ -36,22 +54,22 @@ class CourseResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('title')->label('Titre')->searchable()->sortable(),
-                Tables\Columns\TextColumn::make('teacher.name')->label('Formateur'),
-                Tables\Columns\TextColumn::make('price')->label('Prix')->money('EUR')->sortable(),
-                Tables\Columns\IconColumn::make('is_published')->label('Publié')->boolean(),
-                Tables\Columns\TextColumn::make('created_at')->label('Créé')->dateTime('d/m/Y')->sortable()->toggleable(isToggledHiddenByDefault:true),
+                TextColumn::make('title')->label('Titre')->searchable()->sortable(),
+                TextColumn::make('teacher.name')->label('Formateur'),
+                TextColumn::make('price')->label('Prix')->money('EUR')->sortable(),
+                IconColumn::make('is_published')->label('Publié')->boolean(),
+                TextColumn::make('created_at')->label('Créé')->dateTime('d/m/Y')->sortable()->toggleable(isToggledHiddenByDefault:true),
             ])
             ->filters([
-                Tables\Filters\TrashedFilter::make(),
-                Tables\Filters\TernaryFilter::make('is_published')->label('Publié'),
+                TrashedFilter::make(),
+                TernaryFilter::make('is_published')->label('Publié'),
             ])
             ->headerActions([static::getExportAction()])
-            ->actions([Tables\Actions\EditAction::make(), Tables\Actions\DeleteAction::make()])
-            ->bulkActions([Tables\Actions\BulkActionGroup::make([
-                Tables\Actions\DeleteBulkAction::make(),
-                Tables\Actions\ForceDeleteBulkAction::make(),
-                Tables\Actions\RestoreBulkAction::make(),
+            ->recordActions([EditAction::make(), DeleteAction::make()])
+            ->toolbarActions([BulkActionGroup::make([
+                DeleteBulkAction::make(),
+                ForceDeleteBulkAction::make(),
+                RestoreBulkAction::make(),
             ])])
             ->defaultSort('created_at', 'desc');
     }
@@ -75,9 +93,9 @@ class CourseResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListCourses::route('/'),
-            'create' => Pages\CreateCourse::route('/create'),
-            'edit'   => Pages\EditCourse::route('/{record}/edit'),
+            'index'  => ListCourses::route('/'),
+            'create' => CreateCourse::route('/create'),
+            'edit'   => EditCourse::route('/{record}/edit'),
         ];
     }
 }
