@@ -2,29 +2,29 @@
 
 namespace App\Models;
 
-use App\Models\UserAlert;
+use AlexandreGuyot\Socle\Acces\HasRoles;
+use AlexandreGuyot\Socle\Models\HasAlerts;
 use App\Support\HasAdvancedFilter;
 use Carbon\Carbon;
 use DateTimeInterface;
-use Hash;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
+use Hash;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail, FilamentUser
+class User extends Authenticatable implements FilamentUser, HasLocalePreference, MustVerifyEmail
 {
-    use HasFactory, HasAdvancedFilter, Notifiable, SoftDeletes;
+    use HasAdvancedFilter, HasAlerts, HasFactory, HasRoles, Notifiable, SoftDeletes;
 
     public $table = 'users';
 
     protected $casts = [
-        'is_approved'      => 'boolean',
+        'is_approved' => 'boolean',
         'two_factor_enabled' => 'boolean',
     ];
 
@@ -75,21 +75,6 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return $this->is_approved && $this->hasVerifiedEmail();
     }
 
-    public function getIsAdminAttribute()
-    {
-        return $this->roles()->where('title', 'Admin')->exists();
-    }
-
-    public function scopeAdmins()
-    {
-        return $this->whereHas('roles', fn ($q) => $q->where('title', 'Admin'));
-    }
-
-    public function alerts()
-    {
-        return $this->belongsToMany(UserAlert::class)->withPivot('seen_at');
-    }
-
     public function preferredLocale()
     {
         return $this->locale;
@@ -109,11 +94,13 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     {
         if (! $value) {
             $this->attributes['email_verified_at'] = null;
+
             return;
         }
 
         if ($value instanceof DateTimeInterface) {
             $this->attributes['email_verified_at'] = Carbon::instance($value)->format('Y-m-d H:i:s');
+
             return;
         }
 
@@ -125,11 +112,6 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         if ($input) {
             $this->attributes['password'] = Hash::needsRehash($input) ? Hash::make($input) : $input;
         }
-    }
-
-    public function roles()
-    {
-        return $this->belongsToMany(Role::class);
     }
 
     public function getCreatedAtAttribute($value)

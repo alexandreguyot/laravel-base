@@ -1,5 +1,10 @@
 <?php
 
+use App\Http\Middleware\CheckFeatureFlag;
+use App\Http\Middleware\EnsureUserIsApproved;
+use App\Http\Middleware\SetPreferredLocale;
+use App\Http\Middleware\ShareUnreadConversations;
+use App\Http\Middleware\TwoFactorMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,8 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
         using: function () {
             $adminSubdomain = config('app.admin_subdomain');
-            $baseUrl        = config('app.base_url');
-            $adminDomain    = $adminSubdomain ? "{$adminSubdomain}.{$baseUrl}" : null;
+            $baseUrl = config('app.base_url');
+            $adminDomain = $adminSubdomain ? "{$adminSubdomain}.{$baseUrl}" : null;
 
             if ($adminDomain) {
                 // Domaine public : laravel.test
@@ -45,22 +50,17 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
 
         // Middleware web supplémentaires
+        // Les permissions (rôles en base) : Gate::before du paquet socle, plus de middleware.
         $middleware->web(append: [
-            \App\Http\Middleware\AuthGates::class,
-            \App\Http\Middleware\SetPreferredLocale::class,
-            \App\Http\Middleware\ShareUnreadConversations::class,
-        ]);
-
-        // Middleware API supplémentaires
-        $middleware->api(append: [
-            \App\Http\Middleware\AuthGates::class,
+            SetPreferredLocale::class,
+            ShareUnreadConversations::class,
         ]);
 
         // Alias de middleware
         $middleware->alias([
-            'approved'   => \App\Http\Middleware\EnsureUserIsApproved::class,
-            'feature'    => \App\Http\Middleware\CheckFeatureFlag::class,
-            'two-factor' => \App\Http\Middleware\TwoFactorMiddleware::class,
+            'approved' => EnsureUserIsApproved::class,
+            'feature' => CheckFeatureFlag::class,
+            'two-factor' => TwoFactorMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
