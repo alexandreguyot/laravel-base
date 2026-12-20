@@ -6,18 +6,11 @@ use App\Support\HasAdvancedFilter;
 use Carbon\Carbon;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
-class Permission extends Model
+/** Le modèle du paquet socle, avec les filtres et le format de dates du projet. */
+class Permission extends \AlexandreGuyot\Socle\Models\Permission
 {
-    use HasFactory, HasAdvancedFilter, SoftDeletes;
-
-    public $table = 'permissions';
-
-    protected $fillable = [
-        'title',
-    ];
+    use HasAdvancedFilter, HasFactory;
 
     public $orderable = [
         'id',

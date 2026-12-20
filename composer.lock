@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ab36084b79ee5a78484d00d40a88fa55",
+    "content-hash": "4b6e79c51b6f3c386695e03ef7e4859c",
     "packages": [
         {
             "name": "alexandreguyot/socle",
-            "version": "v0.1.0",
+            "version": "v0.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/alexandreguyot/socle.git",
-                "reference": "621ec24d6729f45d179ca9d3455d46bcaabb0ce0"
+                "reference": "c8f5293d0c2aaf116b07aa1c524be49a8ce123bd"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/alexandreguyot/socle/zipball/621ec24d6729f45d179ca9d3455d46bcaabb0ce0",
-                "reference": "621ec24d6729f45d179ca9d3455d46bcaabb0ce0",
+                "url": "https://api.github.com/repos/alexandreguyot/socle/zipball/c8f5293d0c2aaf116b07aa1c524be49a8ce123bd",
+                "reference": "c8f5293d0c2aaf116b07aa1c524be49a8ce123bd",
                 "shasum": ""
             },
             "require": {
@@ -63,10 +63,10 @@
             ],
             "description": "Socle commun des projets Laravel d'Alexandre : composants d'interface x-ui et journal d'audit.",
             "support": {
-                "source": "https://github.com/alexandreguyot/socle/tree/v0.1.0",
+                "source": "https://github.com/alexandreguyot/socle/tree/v0.2.1",
                 "issues": "https://github.com/alexandreguyot/socle/issues"
             },
-            "time": "2026-12-20T15:27:37+00:00"
+            "time": "2026-12-20T15:42:01+00:00"
         },
         {
             "name": "anourvalar/eloquent-serialize",
