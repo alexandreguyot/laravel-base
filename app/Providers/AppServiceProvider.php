@@ -21,8 +21,8 @@ class AppServiceProvider extends ServiceProvider
         // ----------------------------------------------------------------
         // Pagination — vue DaisyUI par défaut
         // ----------------------------------------------------------------
-        Paginator::defaultView('components.ui.pagination');
-        Paginator::defaultSimpleView('components.ui.pagination');
+        Paginator::defaultView('socle::components.ui.pagination');
+        Paginator::defaultSimpleView('socle::components.ui.pagination');
 
         // ----------------------------------------------------------------
         // Observers
