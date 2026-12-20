@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Composants <x-ui.*> du paquet alexandreguyot/socle : Tailwind ne lit pas vendor/ seul. */
+@source "../../vendor/alexandreguyot/socle/resources/views";
 @plugin "daisyui" {
     themes: light --default, dark, corporate, business, cupcake, nord;
     logs: false;

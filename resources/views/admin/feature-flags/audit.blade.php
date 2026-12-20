@@ -48,7 +48,7 @@
         </x-ui.table>
 
         <div class="mt-4">
-            {{ $audits->links('components.ui.pagination') }}
+            {{ $audits->links('socle::components.ui.pagination') }}
         </div>
     </x-ui.card>
 
